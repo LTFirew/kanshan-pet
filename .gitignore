@@ -1,0 +1,32 @@
+# ---- 隐私：运行时产生的真实使用数据，绝不能进公开仓库 ----
+# events.jsonl 记录真实窗口标题（你在看什么文件、什么视频）
+events.jsonl
+*.jsonl
+
+# qa/ 是本机验证截图，里面有真实桌面内容：PDF 文件名、课程笔记、聊天窗口
+# 想放演示截图的话，自己挑选、确认不含个人信息后用 git add -f 单独添加
+qa/
+
+# 回答缓存，内容随使用变化，不作为源码管理
+answer_cache.json
+
+# ---- 依赖与构建产物 ----
+app/node_modules/
+node_modules/
+__pycache__/
+*.pyc
+.box-agent-staging/
+.playwright-mcp/
+
+# ---- 打包产物 ----
+*.zip
+
+# ---- 本地部署配置 ----
+# config.js 要填公网地址，但只放公开信息（App ID 可公开）。
+# 若将来在里面写了不想公开的内容，取消下面这行的注释，并提交一份 config.example.js
+# web/config.js
+
+# ---- 系统 ----
+.DS_Store
+Thumbs.db
+desktop.ini

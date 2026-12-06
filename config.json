@@ -1,0 +1,71 @@
+{
+  "_说明": "覆盖 pet_signals.py 内置默认值。demo 预设把阈值压到秒级，用于路演；normal 是日常使用值。命令行 --preset 选择。",
+
+  "poll_interval_s": 0.25,
+  "min_confidence": 0.4,
+  "global_min_gap_s": 90,
+  "max_wrong_before_mute": 3,
+  "quiet_hours": [],
+
+  "reading_processes": [
+    "chrome.exe", "msedge.exe", "firefox.exe", "brave.exe",
+    "acrobat.exe", "acrord32.exe", "sumatrapdf.exe", "foxitreader.exe",
+    "winword.exe", "wps.exe", "notepad.exe", "code.exe"
+  ],
+  "ignore_processes": [
+    "keepass.exe", "keepassxc.exe", "1password.exe", "bitwarden.exe",
+    "mstsc.exe", "lsass.exe"
+  ],
+
+  "rules": {
+    "finished_reading": {
+      "cooldown_s": 60,
+      "min_down_notches": 25,
+      "settle_s": 3.0,
+      "finish_percent": 95,
+      "min_title_len": 4,
+      "max_idle_s": 120
+    },
+    "backtrack": {
+      "cooldown_s": 180,
+      "window_s": 12,
+      "min_reversals": 3,
+      "min_total_notches": 6,
+      "net_ratio": 0.3,
+      "recent_scroll_s": 2.0
+    },
+    "interrupted": {
+      "cooldown_s": 300,
+      "min_engage_s": 25,
+      "engage_recent_scroll_s": 60,
+      "away_s": 8,
+      "max_idle_s": 30,
+      "expire_s": 300
+    },
+    "idle": {
+      "cooldown_s": 600,
+      "idle_s": 180,
+      "grace_s": 60
+    }
+  },
+
+  "messages": {
+    "finished_reading": "太棒啦，又看完一篇《{title}》",
+    "backtrack": "需要帮忙吗？",
+    "interrupted": "要继续吗？",
+    "idle": "需要休息一下吗？"
+  },
+
+  "presets": {
+    "demo": {
+      "global_min_gap_s": 8,
+      "rules": {
+        "finished_reading": { "cooldown_s": 10, "min_down_notches": 8, "settle_s": 1.5 },
+        "backtrack": { "cooldown_s": 15, "window_s": 8, "min_reversals": 3, "min_total_notches": 4 },
+        "interrupted": { "cooldown_s": 20, "min_engage_s": 5, "away_s": 3 },
+        "idle": { "cooldown_s": 30, "idle_s": 15, "grace_s": 45 }
+      }
+    },
+    "normal": {}
+  }
+}

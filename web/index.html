@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>刘看山桌宠 · 会看时机的 AI 伙伴 | 知乎黑客松 S3</title>
+<meta name="description" content="把被动等人提问的 AI，变成会看时机主动开口的伙伴。知乎黑客松 S3 · AI × 陪伴与交互赛道作品。" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- 桌宠本体，固定在右下角，跟随页面滚动产生真实信号 -->
+<div id="pet-layer">
+  <div id="bubble">
+    <div id="btext"></div>
+    <div id="chips"></div>
+    <div id="bmeta">
+      <span id="bsource"></span>
+      <span class="spacer"></span>
+      <button id="bwrong" type="button">这次不准</button>
+      <button id="bclose" type="button" aria-label="关闭">×</button>
+    </div>
+  </div>
+  <div id="pet" role="button" tabindex="0" aria-label="点击刘看山"></div>
+  <button id="pet-toggle" type="button" title="收起 / 呼出刘看山" aria-label="收起或呼出刘看山">收起</button>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="badge">知乎黑客松 S3 · AI × 陪伴与交互</div>
+    <h1>会看时机的 AI 伙伴</h1>
+    <p class="lede">
+      现在的 AI 很聪明，但太像工具了 —— 你不发问，它绝不开口。<br />
+      刘看山桌宠反过来做：先在后台静默观察你的阅读状态，在恰当的时机说一句话；
+      你点一下，这句话就变成一个<strong>已经带好上下文的提问</strong>。
+    </p>
+    <div class="flow">
+      <span>静默观察</span><i>→</i><span>主动弹一句</span><i>→</i><span>点击</span><i>→</i><span>带上下文提问</span><i>→</i><span>知乎直答回答</span>
+    </div>
+    <div class="cta">
+      <button id="btn-login" class="btn primary" type="button">用知乎账号登录</button>
+      <a id="btn-download" class="btn" href="#download">下载 Windows 完整版</a>
+    </div>
+    <p class="hint">
+      这个页面本身就是 Demo：<strong>往下滚动</strong>，刘看山会根据你的真实阅读行为开口。
+    </p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="panel live">
+    <h2>实时信号面板</h2>
+    <p class="sub">下面的数字来自你此刻的真实操作，不是动画演示。</p>
+    <div class="gauges">
+      <div class="gauge"><label>阅读进度</label><div class="bar"><i id="g-progress"></i></div><span id="v-progress">0%</span></div>
+      <div class="gauge"><label>本页累计滚动</label><div class="bar"><i id="g-scroll"></i></div><span id="v-scroll">0</span></div>
+      <div class="gauge"><label>方向反转</label><div class="bar"><i id="g-rev"></i></div><span id="v-rev">0</span></div>
+      <div class="gauge"><label>静止时长</label><div class="bar"><i id="g-idle"></i></div><span id="v-idle">0.0s</span></div>
+    </div>
+    <div class="scene-btns">
+      <span class="scene-label">手动触发（路演用）：</span>
+      <button class="chip-btn" data-demo="finished_reading" type="button">看完一篇</button>
+      <button class="chip-btn" data-demo="backtrack" type="button">来回翻</button>
+      <button class="chip-btn" data-demo="interrupted" type="button">中断</button>
+      <button class="chip-btn" data-demo="idle" type="button">空闲</button>
+    </div>
+    <div id="log" class="log" aria-live="polite"></div>
+  </section>
+
+  <section class="panel">
+    <h2>四条触发规则</h2>
+    <p class="sub">四条里只有「看完一篇」的标题填空需要内容层，其余全是输入事件和窗口事件。</p>
+    <table class="rules">
+      <thead><tr><th>规则</th><th>判定依据</th><th>它会说</th><th>点开后能做什么</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><b>看完一篇</b></td>
+          <td>阅读进度 ≥95%，或累计向下滚动达阈值，且页面静置够久</td>
+          <td>太棒啦，又看完一篇《xxx》</td>
+          <td>找找相关的 / 问看山这篇讲了啥</td>
+        </tr>
+        <tr>
+          <td><b>来回翻</b></td>
+          <td>滑窗内方向反转 ≥3 次、净位移趋零、且仍在滚动</td>
+          <td>需要帮忙吗？</td>
+          <td>这段讲什么 / 看看别人怎么说</td>
+        </tr>
+        <tr>
+          <td><b>中断</b></td>
+          <td>投入阅读后切走、超时未回，且人还在设备前</td>
+          <td>要继续吗？</td>
+          <td>回到刚才 / 待会儿再说</td>
+        </tr>
+        <tr>
+          <td><b>空闲</b></td>
+          <td>距上次输入超过阈值，同一段空闲只提醒一次</td>
+          <td>需要休息一下吗？</td>
+          <td>好 / 安静一会儿</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="panel">
+    <h2>真正的难点不是识别，是什么时候闭嘴</h2>
+    <p>
+      误报的代价极不对称：漏一次没人察觉，错弹一次正好打断深度阅读，用户当场就把它关了。
+      所以抑制逻辑和检测逻辑占了同等的工程量。
+    </p>
+    <ul class="bullets">
+      <li><b>用户主动永远优先</b>　回答进行中的主动信号直接丢弃，不排队。等用户读完回答再冒出一句三十秒前的话，比不说更糟。</li>
+      <li><b>点击可抢占主动气泡并保留上下文</b>　用户点的就是那句话，问题对象不能丢。这是两种模式真正的接合点。</li>
+      <li><b>容忍时间不对称</b>　主动气泡 8 秒没人理自己收走，用户点开的会话给 45 秒。</li>
+      <li><b>软退让</b>　连续三次没人理，主动间隔逐步拉长；用户一旦点击立刻清零。</li>
+      <li><b>负反馈</b>　点「这次不准」让该规则冷却翻倍，累计三次静音。</li>
+      <li><b>「来回翻」刻意压低置信度</b>　对照代码、比价、查字典都会来回滚，所以文案保持试探语气，置信度上限 0.7。</li>
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>用到的知乎开放能力</h2>
+    <p class="sub">直答每天只有 2 次，所以点击必须分层，否则用户点第三下桌宠就哑了。</p>
+    <table class="rules">
+      <thead><tr><th>层</th><th>能力</th><th>在作品里做什么</th><th>每日额度</th></tr></thead>
+      <tbody>
+        <tr><td><b>L0</b></td><td>本地文案 / 窗口聚焦</td><td>闲聊、休息提醒、「回到刚才」切回原窗口</td><td>0</td></tr>
+        <tr><td><b>L1</b></td><td><code>search zhihu</code>、<code>hot</code></td><td>围绕当前文章找真实回答与链接、看今天热榜</td><td>搜索 10 / 热榜 2</td></tr>
+        <tr><td><b>L2</b></td><td><code>answer --stream</code>（知乎直答）</td><td>回答「这篇讲了啥」「这段的难点」</td><td><b>2</b></td></tr>
+        <tr><td><b>登录</b></td><td>知乎 OAuth</td><td>网页端身份，后续可读授权用户的关注与收藏</td><td>—</td></tr>
+      </tbody>
+    </table>
+    <p class="note">
+      额度闸门在<strong>点之前</strong>就禁用按钮：直答归零时芯片变灰并显示「今天的直答次数用完了，明天再聊」，
+      知乎搜索不受影响。被禁用的按钮点下去不产生任何调用。
+    </p>
+    <p class="note">
+      直答走流式输出，实测首字 1.75 秒、全部说完 2.47 秒，所以气泡用打字机逐字显示，不会出现点一下干等的空白。
+    </p>
+  </section>
+
+  <section class="panel warn">
+    <h2>网页版与桌面版的能力边界</h2>
+    <p>
+      这一点必须说清楚，不能让人以为网页版能感知整个桌面。
+    </p>
+    <table class="rules">
+      <thead><tr><th>信号</th><th>网页版（本页）</th><th>Windows 桌面版</th></tr></thead>
+      <tbody>
+        <tr><td>看完一篇</td><td class="ok">完整可用，直接读 DOM 真实进度</td><td>可用，装浏览器扩展后同等精度</td></tr>
+        <tr><td>来回翻</td><td class="ok">完整可用</td><td>可用，全局鼠标钩子</td></tr>
+        <tr><td>中断</td><td class="mid">只知道你离开了这个页面，不知道去了哪个应用</td><td>知道切去了哪个应用，可一键切回</td></tr>
+        <tr><td>空闲</td><td class="mid">只能感知本页无操作；你在别的软件里打字，本页会误判为离开</td><td>系统级真实空闲时长</td></tr>
+      </tbody>
+    </table>
+    <p class="note">
+      换句话说：网页版在「读完」和「来回翻」上是完整的真信号；
+      「中断」和「空闲」受浏览器沙箱限制只能近似。完整体验请用桌面版。
+    </p>
+  </section>
+
+  <section class="panel" id="download">
+    <h2>下载与源码</h2>
+    <div class="dl-grid">
+      <div class="dl-card">
+        <h3>Windows 桌面完整版</h3>
+        <p>四条信号全部系统级可用，透明无边框桌宠，鼠标穿透按素材 alpha 逐像素判定。</p>
+        <ul class="meta-list">
+          <li>Windows 10 / 11 x64</li>
+          <li>无需管理员权限，不修改 PATH</li>
+          <li>内置离线演示模式，<b>无需自备密钥</b>即可完整体验</li>
+        </ul>
+        <a id="dl-link" class="btn primary" href="#">下载安装包</a>
+      </div>
+      <div class="dl-card">
+        <h3>源码与演示视频</h3>
+        <p>信号层与仲裁层均为纯状态机、时钟外部注入，可脱离真实鼠标做确定性自检。</p>
+        <ul class="meta-list">
+          <li>信号层自检 24 条</li>
+          <li>交互仲裁自检 26 条</li>
+          <li>扩展通道自检 5 条，另有协议联调与装配检查</li>
+        </ul>
+        <a id="repo-link" class="btn" href="#">GitHub 仓库</a>
+        <a id="video-link" class="btn" href="#">演示视频</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>技术实现</h2>
+    <pre class="arch">pet_signals.py    信号层：Win32 采集 + 四条规则判定（纯状态机，时钟外部注入）
+interaction.py    仲裁层：气泡归属、芯片编排、额度闸门、退让
+pet_daemon.py     大脑进程：动画编排、调用 zhihu-cli、额度记账、扩展通道
+app/              Electron 显示层：透明窗口、鼠标穿透、打字机气泡、托盘
+extension/        知乎 content script：上报真实阅读进度
+web/              本页：网页端轻量体验 + 知乎 OAuth 登录入口</pre>
+    <p class="note">
+      Electron 只负责显示和事件转发，所有判断都在 Python 侧，进程间走 stdin/stdout 的 NDJSON。
+      两层核心逻辑不做 IO、时钟外部注入，所以能脱离真实鼠标做确定性自检 —— 这是四条规则敢调阈值的前提。
+    </p>
+  </section>
+
+  <footer class="foot">
+    <p>刘看山形象由知乎在赛事期间授权使用，赛后禁止商用。</p>
+    <p class="dim">知乎黑客松 S3 · AI × 陪伴与交互</p>
+  </footer>
+</main>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

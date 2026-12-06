@@ -1,0 +1,49 @@
+{
+  "source_zip": "kanshan_material.zip",
+  "anim": {
+    "sleepy": {
+      "file": "assets/anim/sleepy.gif",
+      "original": "瞌睡_5秒_320x320_20fps_透明.gif",
+      "label": "瞌睡"
+    },
+    "sway": {
+      "file": "assets/anim/sway.gif",
+      "original": "晃悠_320x320_3秒_20fps_透明.gif",
+      "label": "晃悠"
+    },
+    "working": {
+      "file": "assets/anim/working.gif",
+      "original": "电脑_6秒_320x320_20fps_透明.gif",
+      "label": "电脑"
+    },
+    "idle": {
+      "file": "assets/anim/idle.gif",
+      "original": "待机_5秒_320x320_20fps_透明.gif",
+      "label": "待机"
+    },
+    "play": {
+      "file": "assets/anim/play.gif",
+      "original": "运球_4秒_320x320_20fps_透明.gif",
+      "label": "运球"
+    },
+    "greet": {
+      "file": "assets/anim/greet.gif",
+      "original": "打招呼_4秒_320x320_20fps_透明.gif",
+      "label": "打招呼"
+    }
+  },
+  "reference": [
+    {
+      "file": "assets/reference/three-view-1.jpg",
+      "original": "33f11967cc145627560c3db70c7d3ab8.jpg"
+    },
+    {
+      "file": "assets/reference/three-view-2.jpg",
+      "original": "c8d9642e1d6a402907200a8fed6c0fc3.jpg"
+    },
+    {
+      "file": "assets/reference/three-view-3.jpg",
+      "original": "de232c5a0202dd7512ec1b7bddd150d8.jpg"
+    }
+  ]
+}

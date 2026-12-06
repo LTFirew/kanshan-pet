@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>刘看山桌宠</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    width: 100%; height: 100%;
+    background: transparent;
+    overflow: hidden;
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    -webkit-user-select: none; user-select: none;
+    cursor: default;
+  }
+
+  /* 布局：气泡在左，刘看山在右下，整窗透明 */
+  #stage {
+    position: absolute; inset: 0;
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    grid-template-rows: 1fr 320px;
+    align-items: end;
+  }
+
+  #bubble-slot { grid-column: 1; grid-row: 2; justify-self: end; padding: 0 12px 54px 0; }
+  #pet-slot    { grid-column: 2; grid-row: 2; position: relative; }
+
+  /* ---------- 刘看山 ---------- */
+  #pet { width: 320px; height: 320px; position: relative; }
+  #pet img {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: contain;
+    opacity: 0;
+    transition: opacity .22s ease;
+    pointer-events: none;
+    -webkit-user-drag: none;
+  }
+  #pet img.on { opacity: 1; }
+  #pet.hot { cursor: pointer; }
+  #pet.hot img.on { filter: drop-shadow(0 0 10px rgba(0,102,255,.35)); }
+
+  /* ---------- 气泡 ---------- */
+  #bubble {
+    max-width: 330px; min-width: 190px;
+    background: rgba(255,255,255,.97);
+    border-radius: 16px;
+    padding: 13px 15px 11px;
+    box-shadow: 0 10px 34px rgba(16,32,64,.17), 0 1px 3px rgba(16,32,64,.1);
+    border: 1px solid rgba(0,102,255,.1);
+    opacity: 0; transform: translateY(8px) scale(.97);
+    transition: opacity .2s ease, transform .2s cubic-bezier(.2,.9,.3,1.2);
+    pointer-events: none;
+  }
+  #bubble.on { opacity: 1; transform: none; pointer-events: auto; }
+
+  /* 小尖角指向刘看山 */
+  #bubble::after {
+    content: ''; position: absolute;
+    right: -7px; bottom: 20px;
+    width: 14px; height: 14px;
+    background: rgba(255,255,255,.97);
+    border-right: 1px solid rgba(0,102,255,.1);
+    border-bottom: 1px solid rgba(0,102,255,.1);
+    transform: rotate(-45deg);
+  }
+
+  #btext {
+    font-size: 14px; line-height: 1.62; color: #1a1a1a;
+    white-space: pre-wrap; word-break: break-word;
+    max-height: 272px; overflow-y: auto;
+  }
+  #btext::-webkit-scrollbar { width: 4px; }
+  #btext::-webkit-scrollbar-thumb { background: rgba(0,0,0,.16); border-radius: 2px; }
+  #btext .cursor { display: inline-block; width: 6px; background: #0066ff; animation: blink .8s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  #chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .chip {
+    font-size: 12.5px; padding: 5px 11px;
+    border-radius: 13px; border: 1px solid rgba(0,102,255,.26);
+    background: rgba(0,102,255,.055); color: #0062f5;
+    cursor: pointer; transition: background .15s, transform .1s;
+    white-space: nowrap;
+  }
+  .chip:hover { background: rgba(0,102,255,.13); }
+  .chip:active { transform: scale(.96); }
+  .chip.l2::before { content: '✦ '; opacity: .65; }
+  .chip[disabled] {
+    border-color: rgba(0,0,0,.1); background: rgba(0,0,0,.035);
+    color: #9aa0a6; cursor: not-allowed;
+  }
+  .chip[disabled]:hover { background: rgba(0,0,0,.035); }
+
+  #meta {
+    display: flex; align-items: center; gap: 8px;
+    margin-top: 9px; padding-top: 8px;
+    border-top: 1px solid rgba(0,0,0,.065);
+    font-size: 11px; color: #9aa0a6;
+  }
+  #meta .spacer { flex: 1; }
+  #meta button {
+    font-size: 11px; color: #9aa0a6; background: none;
+    border: none; cursor: pointer; padding: 2px 4px;
+  }
+  #meta button:hover { color: #0066ff; }
+
+  #toast {
+    position: absolute; right: 24px; bottom: 346px;
+    background: rgba(26,26,26,.9); color: #fff;
+    font-size: 12px; padding: 7px 13px; border-radius: 9px;
+    opacity: 0; transition: opacity .25s; pointer-events: none;
+  }
+  #toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+  <div id="stage">
+    <div id="bubble-slot">
+      <div id="bubble">
+        <div id="btext"></div>
+        <div id="chips"></div>
+        <div id="meta">
+          <span id="qinfo"></span>
+          <span class="spacer"></span>
+          <button id="wrong">这次不准</button>
+          <button id="close">×</button>
+        </div>
+      </div>
+    </div>
+    <div id="pet-slot">
+      <div id="pet"></div>
+    </div>
+  </div>
+  <div id="toast"></div>
+  <script src="renderer.js"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+name: Deploy web to GitHub Pages
+
+# 只发布 web/ 目录。这样仓库里保留完整项目（桌面版 + 信号层 + 扩展），
+# 但站点根目录就是 web/，不需要把静态文件复制一份到 docs/。
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:      # 也可以在 Actions 页面手动触发
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 同时只跑一个部署，新的推送取消排队中的旧任务
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 排除后端与文档
+        run: |
+          # api/server.js 是常驻 http 服务，不是静态资源，也不是 serverless handler
+          rm -rf web/api web/README.md web/vercel.json web/.vercelignore
+          # 关掉 Jekyll，避免它处理静态文件
+          touch web/.nojekyll
+          ls -la web
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

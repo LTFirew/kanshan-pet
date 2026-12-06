@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "刘看山桌宠 · 知乎阅读进度",
+  "version": "0.1.0",
+  "description": "把知乎页面的真实阅读进度告诉桌面上的刘看山，让它知道你什么时候读完了一篇。",
+  "host_permissions": ["http://127.0.0.1/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://www.zhihu.com/*", "https://zhuanlan.zhihu.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

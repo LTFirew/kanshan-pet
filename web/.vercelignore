@@ -1,0 +1,10 @@
+# Vercel 会把 api/ 目录自动识别为 Serverless Functions，
+# 但 api/server.js 是常驻 http.createServer 服务，不是 serverless handler 格式，
+# 放进去会导致构建失败。静态站点部署时排除它。
+#
+# 需要真实知乎接口时，这个后端单独部署到 Railway / Fly.io 等支持常驻进程的平台，
+# 再把地址填进 config.js 的 apiBase。
+api/
+
+# 文档不需要随站点发布
+README.md
